@@ -457,6 +457,12 @@ extension TerminalView {
         if flags.contains (.dim) {
             fgColor = fgColor.dimmedColor (towards: bgColor)
         }
+        // Apply iTerm2-style minimum contrast so fg colors that collide with
+        // the cell bg (e.g. Codex CLI's pure-black "Working" status on a dark
+        // theme) remain legible. Defaults to 0 (off).
+        if minimumContrast > 0 {
+            fgColor = fgColor.adjustingMinimumContrast (against: bgColor, minimum: minimumContrast)
+        }
         var nsattr: [NSAttributedString.Key:Any] = [
             .font: tf,
             .foregroundColor: fgColor,

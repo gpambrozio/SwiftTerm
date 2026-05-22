@@ -39,6 +39,40 @@ extension UIColor {
                         alpha: fAlpha)
     }
 
+    /// Returns a version of this color guaranteed to be at least `minimum` units of
+    /// Rec.601 perceived brightness away from `background`. If the existing
+    /// separation is already `>= minimum`, the color is returned unchanged.
+    ///
+    /// Mirrors iTerm2's "minimum contrast" feature so apps that emit colors close
+    /// to the terminal background (e.g. Codex CLI's "Working" status text in pure
+    /// black) remain legible on dark themes. Pass `0` to disable.
+    func adjustingMinimumContrast (against background: UIColor, minimum: CGFloat) -> UIColor {
+        guard minimum > 0 else { return self }
+
+        var fRed: CGFloat = 0, fGreen: CGFloat = 0, fBlue: CGFloat = 0, fAlpha: CGFloat = 1
+        var bRed: CGFloat = 0, bGreen: CGFloat = 0, bBlue: CGFloat = 0, bAlpha: CGFloat = 1
+        self.getRed(&fRed, green: &fGreen, blue: &fBlue, alpha: &fAlpha)
+        background.getRed(&bRed, green: &bGreen, blue: &bBlue, alpha: &bAlpha)
+
+        // Rec.601 perceived brightness (same weights iTerm uses).
+        let fY = 0.299 * fRed + 0.587 * fGreen + 0.114 * fBlue
+        let bY = 0.299 * bRed + 0.587 * bGreen + 0.114 * bBlue
+
+        guard abs(fY - bY) < minimum else { return self }
+
+        let pushUp = bY < 0.5
+        let targetY = pushUp ? min(1, bY + minimum) : max(0, bY - minimum)
+        let extreme: CGFloat = pushUp ? 1 : 0
+        let denom = extreme - fY
+        guard abs(denom) > 1e-6 else { return self }
+        let t = max(0, min(1, (targetY - fY) / denom))
+
+        return UIColor (red: fRed + t * (extreme - fRed),
+                        green: fGreen + t * (extreme - fGreen),
+                        blue: fBlue + t * (extreme - fBlue),
+                        alpha: fAlpha)
+    }
+
     static func make (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) -> TTColor
     {
         

@@ -1232,6 +1232,20 @@ open class TerminalView: UIScrollView, UITextInputTraits, UIKeyInput, UIScrollVi
     /// Controls weather to use high ansi colors, if false terminal will use bold text instead of high ansi colors
     public var useBrightColors: Bool = true
 
+    /// Mimics iTerm2's "minimum contrast" slider. When greater than `0`, any
+    /// foreground color whose Rec.601 perceived brightness is within this
+    /// distance of its cell background gets pushed toward white (on dark
+    /// backgrounds) or black (on light backgrounds) until it crosses the
+    /// threshold. Set to `0` (the default) for previous behaviour. Typical
+    /// useful values are in the `0.15`–`0.4` range.
+    public var minimumContrast: CGFloat = 0 {
+        didSet {
+            if oldValue != minimumContrast {
+                colorsChanged()
+            }
+        }
+    }
+
     /// When true, block element (U+2580-U+259F) and box drawing (U+2500-U+257F) characters use custom rendering.
     public var customBlockGlyphs: Bool = true {
         didSet {
